@@ -12,7 +12,7 @@ repositories {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(9)
+    toolchain.languageVersion = JavaLanguageVersion.of(16)
 }
 
 license {
@@ -35,4 +35,5 @@ artifacts {
 
 dependencies {
     implementation project(':sm-test-data')
+    compileOnly rootProject
 }

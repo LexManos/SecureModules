@@ -54,9 +54,11 @@ public class Jar implements SecureJar {
     private final Path filesystemPrimary;
     private final Map<String, String> nameOverrides;
     private final JarModuleDataProvider moduleDataProvider;
-    private final Set<String> packages;
     private final List<Provider> providers;
     private final URI filesystemRootUri;
+
+    // Non-final to make it lazy, so we don't have to walk the file tree.
+    private Set<String> packages;
 
     @Override
     public ModuleDataProvider moduleDataProvider() {
@@ -91,7 +93,6 @@ public class Jar implements SecureJar {
         this.manifest = findManifest(validPaths, defaultManifest);
         this.nameOverrides = gatherVersionedFiles();
         this.providers = gatherProviders(pathfilter);
-        this.packages = gatherPackages();
         this.metadata = metadataFunction.apply(this);
     }
 
@@ -147,6 +148,14 @@ public class Jar implements SecureJar {
 
     @Override
     public Set<String> getPackages() {
+        if (this.packages == null) {
+            // Sync on some internal object to prevent others from locking on us
+            synchronized (this.moduleDataProvider) {
+                if (this.packages != null)
+                    return this.packages;
+                this.packages = this.gatherPackages();
+            }
+        }
         return this.packages;
     }
 

@@ -75,11 +75,11 @@ public interface JarMetadata {
      */
     private static JarMetadata fromImpl(final SecureJar jar, final Path... path) {
         if (path.length==0) throw new IllegalArgumentException("Need at least one path");
-        final var pkgs = jar.getPackages();
         var mi = jar.moduleDataProvider().findFile("module-info.class");
         if (mi.isPresent()) {
-            return new ModuleJarMetadata(mi.get(), pkgs);
+            return new ModuleJarMetadata(mi.get(), jar::getPackages);
         } else {
+            final var pkgs = jar.getPackages();
             var providers = jar.getProviders();
             var fileCandidate = fromFileName(path[0], pkgs, providers);
             var aname = jar.moduleDataProvider().getManifest().getMainAttributes().getValue("Automatic-Module-Name");

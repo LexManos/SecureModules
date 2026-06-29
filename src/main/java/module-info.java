@@ -12,6 +12,7 @@ module cpw.mods.securejarhandler {
     exports cpw.mods.niofs.union;
 
     exports net.minecraftforge.securemodules;
+    exports net.minecraftforge.securemodules.api;
 
     requires org.objectweb.asm;
     requires org.objectweb.asm.tree;
